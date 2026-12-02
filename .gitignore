@@ -1,0 +1,9 @@
+# ambiente
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# cache de consultas ao OSM (Overpass e Nominatim)
+data/raw/cache/
+data/raw/*.graphml
