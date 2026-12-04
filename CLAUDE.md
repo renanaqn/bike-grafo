@@ -23,6 +23,18 @@ Ao revisar código ou notebook, procure nesta ordem:
 
 Aponte o problema com arquivo e linha, diga por que está errado e sugira a correção. Não corrija sem pedir.
 
+## Branches e pull requests
+
+- **Nada direto na `main`.** Cada issue tem sua branch, criada a partir da `main` atualizada: `tipo/descricao` (ex.: `feat/dijkstra-astar`, `docs/readme`).
+- **Commits** no padrão `tipo: descrição` em português (`feat`, `fix`, `docs`, `refactor`), um assunto por commit.
+- **Um PR por issue,** pequeno o bastante para o colega revisar de uma vez. O corpo do PR tem:
+  - o que muda e por quê, em poucas linhas;
+  - como conferir: o comando ou a célula que roda e o resultado esperado;
+  - decisões alteradas (e a linha correspondente em `documentos/modelagem.md`);
+  - `closes #n`.
+- **Revisão cruzada:** quem não escreveu revisa e aprova. Ninguém faz merge do próprio PR sem aprovação.
+- **O Claude prepara, a equipe decide:** ele pode criar a branch, sugerir o título e o corpo do PR e revisar um PR seguindo a seção acima, mas não faz push sem pedirem e nunca faz merge.
+
 ## Página web (docs/)
 
 - GitHub Pages, só arquivos estáticos: HTML, JS, CSS e GeoJSON/JSON pré-calculados em `docs/data/`. Nada de servidor nem build.
