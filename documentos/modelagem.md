@@ -43,7 +43,7 @@ O OSMnx decide o sentido das arestas pela tag `oneway` e não lê `oneway:bicycl
 - Para cada par (centróide de bairro, polo), calcular a rota mais curta (peso `length`) e a rota mais segura (peso de segurança).
 - Comparar Dijkstra e A\* na mesma consulta: o custo da rota deve ser igual e o número de nós visitados é registrado.
 - A heurística do A\* é a distância em linha reta até o destino. Ela é admissível enquanto o custo de cada aresta for maior ou igual ao seu comprimento. Se ciclovias recebessem bônus (fator menor que 1), a heurística poderia superestimar e o A\* perderia a garantia de rota ótima. A correção é multiplicar a heurística pelo menor fator possível. Esse caso é mostrado no notebook 02.
-- Em um MultiDiGraph pode haver mais de uma aresta entre dois nós. O custo da rota usa a aresta de menor peso.
+- Em um MultiDiGraph pode haver mais de uma aresta entre dois nós. O custo da rota usa a a aresta de menor peso.
 - Gargalos: para cada polo, conta-se em quantas das rotas seguras que chegam a ele cada trecho aparece.
 
 ## Parte 2: Kruskal
@@ -55,6 +55,20 @@ O OSMnx decide o sentido das arestas pela tag `oneway` e não lê `oneway:bicycl
 
 A implementação do Kruskal é própria, com union-find, e é conferida com `networkx.minimum_spanning_tree`.
 
+## Polos atratores
+
+Sete polos distribuídos nas Zonas Sul e Leste, cobrindo ensino, saúde, comércio, transporte e lazer (coordenadas em WGS84 `EPSG:4326`, projetadas para `EPSG:31985` no código):
+
+| ID | Polo | Bairro (Zona) | Coordenadas (Lat, Lon) |
+|---|---|---|---|
+| P1 | UFRN — Campus Central (Reitoria / Setores de Aula) | Lagoa Nova (Sul) | `-5.8425, -35.1994` |
+| P2 | IFRN — Campus Natal-Central | Tirol (Leste) | `-5.8118, -35.2036` |
+| P3 | Midway Mall (cruzamento Bernardo Vieira × Salgado Filho) | Tirol / Lagoa Nova (Leste/Sul) | `-5.8114, -35.2063` |
+| P4 | Hospital Universitário Onofre Lopes (HUOL / UFRN) | Petrópolis (Leste) | `-5.7867, -35.1950` |
+| P5 | Ribeira (Terminal / Largo Junqueira Aires) | Ribeira (Leste) | `-5.7766, -35.2054` |
+| P6 | Praia de Ponta Negra (Calçadão / Morro do Careca) | Ponta Negra (Sul) | `-5.8824, -35.1660` |
+| P7 | Parque das Dunas (Bosque dos Namorados) | Tirol (Leste) | `-5.8105, -35.1932` |
+
 ## Decisões
 
 | Decisão | Situação | Escolha |
@@ -62,6 +76,6 @@ A implementação do Kruskal é própria, com union-find, e é conferida com `ne
 | Área de estudo | tomada em 01/12/2026 | Zona Sul e Zona Leste, mais a ciclovia da Via Costeira |
 | Origens | tomada | centróides dos bairros da área de estudo |
 | Valores de risco por tipo de via | em aberto | |
-| Valor(es) de α | em aberto | |
-| Lista de polos | em aberto | candidatos: UFRN, IFRN, Ponta Negra, shoppings, terminais de ônibus |
-| Limiar de desvio alto e limiares das hipóteses | em aberto | proposta em [problema.md](problema.md#hipóteses): 1,2, 1/4 dos bairros, metade; decidir antes de calcular as rotas |
+| Valor(es) de α | tomada em 04/12/2026 | **Principal:** `α = 1,5` (ciclista aceita até 2,5× a distância no pior risco `r = 1`, alinhado à tolerância de desvio de ciclistas utilitários na literatura de *Level of Traffic Stress*). **Controle interativo na página:** `α ∈ {0, 0.5, 1.5, 3.0}` (rota mais curta, tolerante, base e avesso ao risco). |
+| Lista de polos | tomada em 04/12/2026 | 7 polos (`P1` a `P7`, tabela acima): UFRN Campus Central, IFRN Natal-Central, Midway Mall, HUOL, Ribeira, Praia de Ponta Negra e Parque das Dunas. |
+| Limiar de desvio alto e limiares das hipóteses | tomada em 04/12/2026 | Definidos em [problema.md](problema.md#hipóteses): desvio alto `> 1,2` (+20%); **H1** validada se `≥ 1/4` dos bairros tiverem desvio alto até a UFRN; **H3** validada se o número de bairros com desvio alto cair pelo menos `pela metade` após a intervenção do Kruskal. |
