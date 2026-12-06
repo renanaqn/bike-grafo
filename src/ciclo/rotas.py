@@ -83,6 +83,35 @@ def astar(adj, origem, destino, heuristica):
     return [], math.inf, visitados
 
 
+def arestas_da_rota(G, rota, peso):
+    """Atributos das arestas de uma rota encontrada com `peso`.
+
+    Entre dois nós seguidos da rota, usa a mesma aresta que `adjacencia`
+    escolheu: a de menor `peso`.
+    """
+    return [min(G[u][v].values(), key=lambda dados: dados[peso]) for u, v in zip(rota[:-1], rota[1:])]
+
+
+def comprimento_rota(G, rota, peso):
+    """Comprimento em metros de uma rota encontrada com `peso`."""
+    return sum(aresta["length"] for aresta in arestas_da_rota(G, rota, peso))
+
+
+def exposicao_risco(G, rota, peso, limiar_alto=0.7):
+    """Risco médio da rota (ponderado pelo comprimento) e fração do comprimento em vias de risco alto.
+
+    Devolve (risco_medio, fracao_risco_alto). As arestas precisam do atributo
+    `risco` (ver risco.aplicar_risco_e_custo).
+    """
+    arestas = arestas_da_rota(G, rota, peso)
+    total = sum(a["length"] for a in arestas)
+    if total == 0:
+        return 0.0, 0.0
+    risco_medio = sum(a["length"] * a["risco"] for a in arestas) / total
+    fracao_alto = sum(a["length"] for a in arestas if a["risco"] >= limiar_alto) / total
+    return risco_medio, fracao_alto
+
+
 def dijkstra(adj, origem, destino):
     """Menor caminho de origem a destino com Dijkstra.
 
