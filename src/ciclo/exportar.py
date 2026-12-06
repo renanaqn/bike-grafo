@@ -20,7 +20,10 @@ def malha(G, tolerancia_graus=0.00002):
         crs="EPSG:4326",
     )
     gdf = gdf.sort_values("risco", ascending=False).drop_duplicates(["u", "v"])
-    gdf["geometry"] = gdf.geometry.simplify(tolerancia_graus)
+    # Simplifica e já arredonda na grade de 5 casas decimais usada ao gravar. Vias com
+    # menos de cerca de 1 m colapsam nesse arredondamento e são descartadas.
+    gdf["geometry"] = gdf.geometry.simplify(tolerancia_graus).set_precision(1e-5)
+    gdf = gdf[~gdf.geometry.is_empty & (gdf.geom_type == "LineString")]
     gdf["risco"] = gdf["risco"].round(2)
     return gdf[["risco", "nome", "geometry"]].reset_index(drop=True)
 
