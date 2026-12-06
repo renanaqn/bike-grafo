@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pedalar com segurança em Natal</title>
+  <meta name="description" content="Quanto custa, em metros a mais, pedalar com segurança na zona sul e leste de Natal.">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="estilo.css">
+  <link rel="icon" href="data:,">
+</head>
+<body>
+  <header>
+    <h1>Pedalar com segurança em Natal</h1>
+    <p>Quanto custa, em metros a mais, fugir das vias de risco na zona sul e leste da cidade.</p>
+  </header>
+
+  <main>
+    <div id="mapa" aria-label="Mapa da zona sul e leste de Natal"></div>
+
+    <aside id="painel">
+      <section>
+        <h2>O que o mapa mostra</h2>
+        <div class="opcoes" role="radiogroup">
+          <label><input type="radio" name="modo" value="risco" checked> Risco das vias</label>
+          <label><input type="radio" name="modo" value="desvio"> Fator de desvio por bairro</label>
+          <label><input type="radio" name="modo" value="residual"> Risco que sobra na rota segura</label>
+        </div>
+        <p id="explicacao-modo" class="nota"></p>
+        <div id="legenda"></div>
+      </section>
+
+      <section>
+        <h2>Destino</h2>
+        <select id="polo" aria-label="Polo de destino"></select>
+        <p class="nota">Clique em um bairro no mapa para ver a rota curta e a rota segura até o destino.</p>
+      </section>
+
+      <section id="resultado" hidden>
+        <h2 id="resultado-titulo"></h2>
+        <table>
+          <thead><tr><th></th><th>Distância</th><th>Em via de risco alto</th></tr></thead>
+          <tbody>
+            <tr><td><span class="traco curta"></span>Rota curta</td><td id="dist-curta"></td><td id="risco-curta"></td></tr>
+            <tr><td><span class="traco segura"></span>Rota segura</td><td id="dist-segura"></td><td id="risco-segura"></td></tr>
+          </tbody>
+        </table>
+        <p id="resultado-texto"></p>
+      </section>
+
+      <section class="sobre">
+        <h2>Como ler</h2>
+        <p>O <strong>fator de desvio</strong> é a distância da rota segura dividida pela distância da rota curta. Um fator de 1,10 quer dizer que pedalar com segurança custa 10% a mais de caminho.</p>
+        <p>A rota segura pesa cada trecho pelo seu risco (α = 1,5) e por isso evita avenidas sempre que existe outro caminho. Vias de risco alto são as secondary, primary e trunk sem ciclofaixa.</p>
+        <p>Dados do OpenStreetMap. Código e análise no <a href="https://github.com/renanaqn/bike-grafo">repositório do projeto</a>.</p>
+      </section>
+    </aside>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
