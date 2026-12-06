@@ -1,0 +1,29 @@
+tipo,id,nome,no_grafo,dist_snap_m,alerta_distancia,ponto_lat,ponto_lon,no_lat,no_lon,bairro,zona
+origem_bairro,B01,Alecrim,5476387526,31.73,False,-5.797436,-35.219128,-5.797572,-35.21938,,
+origem_bairro,B02,Areia Preta,505800281,6.5,False,-5.788328,-35.189494,-5.788312,-35.18955,,
+origem_bairro,B03,Barro Vermelho,529718134,52.01,False,-5.799074,-35.20786,-5.79896,-35.208316,,
+origem_bairro,B04,Candelária,501824596,438.99,True,-5.841764,-35.227432,-5.838192,-35.225742,,
+origem_bairro,B05,Capim Macio,502418942,58.06,False,-5.85646,-35.201681,-5.855958,-35.201535,,
+origem_bairro,B06,Cidade Alta,301646139,15.01,False,-5.786698,-35.20972,-5.786662,-35.209851,,
+origem_bairro,B07,Lagoa Nova,13204465779,16.37,False,-5.826208,-35.215919,-5.826226,-35.216066,,
+origem_bairro,B08,Lagoa Seca,6117341923,13.44,False,-5.806294,-35.209925,-5.80637,-35.20983,,
+origem_bairro,B09,Morro Branco,504801834,10.75,False,-5.815891,-35.201967,-5.815798,-35.201942,,
+origem_bairro,B10,Mãe Luiza,505799862,41.33,False,-5.794168,-35.186598,-5.794139,-35.186225,,
+origem_bairro,B11,Neópolis,519799366,44.5,False,-5.867589,-35.20817,-5.867987,-35.208209,,
+origem_bairro,B12,Nova Descoberta,11770235595,257.67,False,-5.829884,-35.19836,-5.827827,-35.197288,,
+origem_bairro,B13,Parque das Colinas,526586665,82.62,False,-5.852835,-35.218604,-5.853271,-35.219208,,
+origem_bairro,B14,Petrópolis,6988402461,52.09,False,-5.784183,-35.198947,-5.784578,-35.198694,,
+origem_bairro,B15,Pitimbu,4508340353,27.26,False,-5.861162,-35.23504,-5.861383,-35.235148,,
+origem_bairro,B16,Ponta Negra,6657646435,206.57,False,-5.882048,-35.18512,-5.883737,-35.184341,,
+origem_bairro,B17,Praia do Meio,2193176264,11.65,False,-5.778723,-35.195521,-5.77862,-35.19554,,
+origem_bairro,B18,Ribeira,6448603227,57.94,False,-5.775528,-35.205748,-5.776008,-35.205952,,
+origem_bairro,B19,Rocas,301417522,13.41,False,-5.773913,-35.199932,-5.77402,-35.199989,,
+origem_bairro,B20,Santos Reis,6993407441,72.61,False,-5.762126,-35.201199,-5.762769,-35.201315,,
+origem_bairro,B21,Tirol,4888508075,63.74,False,-5.799881,-35.199602,-5.79931,-35.199548,,
+destino_polo,P1,UFRN — Campus Central (Reitoria / Setores de Aula),6800625314,61.85,False,-5.8425,-35.1994,-5.843051,-35.199322,Lagoa Nova,Sul
+destino_polo,P2,IFRN — Campus Natal-Central,7207552604,86.36,False,-5.8118,-35.2036,-5.811999,-35.202846,Tirol,Leste
+destino_polo,P3,Midway Mall (Bernardo Vieira x Salgado Filho),1075237410,46.16,False,-5.8114,-35.2063,-5.811002,-35.206181,Tirol / Lagoa Nova,Leste/Sul
+destino_polo,P4,Hospital Universitário Onofre Lopes (HUOL),501925324,55.06,False,-5.7867,-35.195,-5.786858,-35.195472,Petrópolis,Leste
+destino_polo,P5,Ribeira (Terminal / Largo Junqueira Aires),301423320,23.09,False,-5.7766,-35.2054,-5.776795,-35.205472,Ribeira,Leste
+destino_polo,P6,Praia de Ponta Negra (Calçadão / Morro do Careca),505029719,231.82,False,-5.8824,-35.166,-5.884474,-35.165788,Ponta Negra,Sul
+destino_polo,P7,Parque das Dunas (Bosque dos Namorados),8630048181,201.73,False,-5.8105,-35.1932,-5.81058,-35.195022,Tirol,Leste
