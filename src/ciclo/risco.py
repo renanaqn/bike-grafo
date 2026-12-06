@@ -143,10 +143,14 @@ def aplicar_risco_e_custo(
         data["peso_seguro"] = length * (1.0 + alpha * risco)
 
         for a in alphas_extras:
-            chave_alpha = f"peso_alpha_{str(a).replace('.', '_')}"
-            data[chave_alpha] = length * (1.0 + a * risco)
+            data[nome_peso_alpha(a)] = length * (1.0 + a * risco)
 
     return G
+
+
+def nome_peso_alpha(alfa: float) -> str:
+    """Nome do atributo de peso criado por aplicar_risco_e_custo para esse α (ex.: 1.5 -> 'peso_alpha_1_5')."""
+    return f"peso_alpha_{str(alfa).replace('.', '_')}"
 
 
 def tabela_parametros_risco() -> pd.DataFrame:
