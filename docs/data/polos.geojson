@@ -1,0 +1,14 @@
+{
+"type": "FeatureCollection",
+"name": "polos",
+"xy_coordinate_resolution": 1e-05,
+"features": [
+{ "type": "Feature", "properties": { "id": "P1", "nome": "UFRN — Campus Central (Reitoria / Setores de Aula)" }, "geometry": { "type": "Point", "coordinates": [ -35.1994, -5.8425 ] } },
+{ "type": "Feature", "properties": { "id": "P2", "nome": "IFRN — Campus Natal-Central" }, "geometry": { "type": "Point", "coordinates": [ -35.2036, -5.8118 ] } },
+{ "type": "Feature", "properties": { "id": "P3", "nome": "Midway Mall (Bernardo Vieira x Salgado Filho)" }, "geometry": { "type": "Point", "coordinates": [ -35.2063, -5.8114 ] } },
+{ "type": "Feature", "properties": { "id": "P4", "nome": "Hospital Universitário Onofre Lopes (HUOL)" }, "geometry": { "type": "Point", "coordinates": [ -35.195, -5.7867 ] } },
+{ "type": "Feature", "properties": { "id": "P5", "nome": "Ribeira (Terminal / Largo Junqueira Aires)" }, "geometry": { "type": "Point", "coordinates": [ -35.2054, -5.7766 ] } },
+{ "type": "Feature", "properties": { "id": "P6", "nome": "Praia de Ponta Negra (Calçadão / Morro do Careca)" }, "geometry": { "type": "Point", "coordinates": [ -35.166, -5.8824 ] } },
+{ "type": "Feature", "properties": { "id": "P7", "nome": "Parque das Dunas (Bosque dos Namorados)" }, "geometry": { "type": "Point", "coordinates": [ -35.1932, -5.8105 ] } }
+]
+}

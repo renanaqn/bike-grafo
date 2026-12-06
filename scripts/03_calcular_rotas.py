@@ -38,11 +38,6 @@ LIMIAR_RISCO_ALTO = 0.7  # risco base da secondary; ver a tabela de decisões em
 PASTA_PROCESSED = RAIZ / "data" / "processed"
 
 
-def nome_peso(alfa):
-    """Nome do atributo criado por risco.aplicar_risco_e_custo para esse α."""
-    return f"peso_alpha_{str(alfa).replace('.', '_')}"
-
-
 def main():
     print("Carregando a rede e as origens e destinos...")
     G = rede.carregar_rede(RAIZ / "data/raw/rede_sul_leste.graphml")
@@ -63,7 +58,7 @@ def main():
     linhas = []
     for alfa in ALFAS:
         print(f"Calculando as rotas seguras com α = {alfa}...")
-        peso = nome_peso(alfa)
+        peso = risco.nome_peso_alpha(alfa)
         adj_segura = rotas.adjacencia(G, peso)
         for b in bairros.itertuples():
             for p in polos.itertuples():
