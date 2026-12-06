@@ -4,7 +4,7 @@ Projeto final de Algoritmos e Estrutura de Dados II (DCA3702), DCA/UFRN, Prof. I
 
 O projeto modela as ruas de Natal como um grafo e usa caminhos mínimos (Dijkstra e A\*) e árvore geradora mínima (Kruskal) para responder duas perguntas: **quanto custa pedalar com segurança na cidade e onde investir em ciclofaixas para reduzir esse custo**.
 
-- **Página web:** _(link do GitHub Pages)_
+- **Página web:** https://renanaqn.github.io/bike-grafo/
 - **Vídeo:** _(link do vídeo)_
 
 ## Integrantes
@@ -69,8 +69,8 @@ Itens marcados com _(previsto)_ ainda não foram implementados. A tabela é atua
 |---|---|---|
 | Grafo dirigido e ponderado (MultiDiGraph) | `src/ciclo/rede.py`, `baixar_rede` | modelar as ruas com sentido e comprimento |
 | Componente fortemente conexo | `src/ciclo/rede.py`, `baixar_rede` | garantir que toda origem alcança todo destino |
-| Dijkstra | `src/ciclo/rotas.py` _(previsto)_ | rota mais curta e rota mais segura entre bairro e polo |
-| A\* e heurística admissível | `src/ciclo/rotas.py`, notebook 02 _(previsto)_ | mesma rota com menos nós visitados; mostrar quando a heurística deixa de ser admissível |
+| Dijkstra | `src/ciclo/rotas.py`, `dijkstra`; notebook 02 | rota mais curta e rota mais segura entre bairro e polo; referência para conferir o A\* |
+| A\* e heurística admissível | `src/ciclo/rotas.py`, `astar` e `heuristica_reta`; notebook 02 | mesma rota com menos nós visitados; mostrar quando a heurística deixa de ser admissível e como corrigir |
 | Union-find | `src/ciclo/arvore.py` _(previsto)_ | começar o Kruskal com os fragmentos de ciclovia já unidos |
 | Kruskal (árvore geradora mínima) | `src/ciclo/arvore.py`, notebook 04 _(previsto)_ | menor conjunto de trechos novos que liga a rede cicloviária |
 
@@ -84,13 +84,23 @@ python -m venv .venv
 # instala as dependências
 pip install -r requirements.txt
 
-# baixa a rede do OSM para data/raw/
-python scripts/01_baixar_rede.py
+# reproduz tudo: rede, rotas, dados da página e notebooks (cerca de 4 minutos sem o download)
+python run_all.py
+
+# para ver a página localmente
+cd docs
+python -m http.server
 ```
 
-Depois, abrir os notebooks em `notebooks/` na ordem.
+O `run_all.py` executa, em ordem:
 
-_(Os próximos scripts e o `run_all.py` serão acrescentados aqui conforme forem criados.)_
+1. `scripts/01_baixar_rede.py`: baixa a rede de bicicleta do OSM para `data/raw/`. É pulado quando o grafo já existe; use `python run_all.py --baixar-rede` para baixar de novo. Como o OSM muda com o tempo, uma rede nova pode alterar um pouco os números dos notebooks.
+2. `scripts/02_vincular_pontos.py`: liga os centróides dos bairros e os polos aos nós do grafo.
+3. `scripts/03_calcular_rotas.py`: calcula a rota curta e a rota segura de cada par bairro-polo, para cada α.
+4. `scripts/04_exportar_web.py`: exporta a malha, os bairros, os polos e as rotas em GeoJSON para `docs/data/`.
+5. Os notebooks 01 a 03, gravando as saídas neles.
+
+As etapas também podem ser rodadas separadamente, na mesma ordem.
 
 ## Resultados
 
@@ -99,13 +109,13 @@ _(A preencher com o fator de desvio por bairro, os gargalos, a comparação Dijk
 | Notebook | O que responde |
 |---|---|
 | [`01_rede_e_risco`](notebooks/01_rede_e_risco.ipynb) | a rede, a cobertura das tags OSM e o fator de risco |
-| `02_dijkstra_vs_astar` _(previsto)_ | H2: nós visitados e admissibilidade da heurística |
-| `03_diagnostico_desvio` _(previsto)_ | **Parte 1:** fator de desvio por bairro (H1) e gargalos |
+| [`02_dijkstra_vs_astar`](notebooks/02_dijkstra_vs_astar.ipynb) | H2: nós visitados e admissibilidade da heurística |
+| [`03_diagnostico_desvio`](notebooks/03_diagnostico_desvio.ipynb) | **Parte 1:** fator de desvio por bairro (H1), risco residual e trechos mais usados |
 | `04_rede_minima_kruskal` _(previsto)_ | **Parte 2:** rede mínima de ligação e melhora do desvio (H3) |
 
 ## Página web
 
-_(A preencher.)_ A página mostra a malha colorida pelo risco, as rotas curta e segura de cada bairro até um polo, os bairros coloridos pelo fator de desvio e a rede proposta pela Parte 2. Ela usa só resultados pré-calculados, exportados em GeoJSON para `docs/data/`.
+A [página](https://renanaqn.github.io/bike-grafo/) mostra a malha colorida pelo risco, a rota curta e a rota segura de cada bairro até o destino escolhido e os bairros coloridos pelo fator de desvio ou pelo risco que sobra na rota segura. Ela usa só resultados pré-calculados, exportados em GeoJSON para `docs/data/`, e é publicada pelo GitHub Pages a partir da pasta `docs/` da branch `main`.
 
 ## Limitações e próximos passos
 
@@ -138,6 +148,7 @@ bike-grafo/
 ├── README.md
 ├── CLAUDE.md                     # instruções para o Claude Code
 ├── requirements.txt              # dependências com versões fixadas
+├── run_all.py                    # reproduz tudo em um comando
 │
 ├── data/
 │   ├── raw/                      # rede do OSM e polígonos da área (grafo e cache não versionados)
@@ -148,14 +159,25 @@ bike-grafo/
 │   └── modelagem.md              # grafo, fator de risco, algoritmos e decisões
 │
 ├── scripts/
-│   └── 01_baixar_rede.py         # baixa a rede de bicicleta da zona sul e leste
+│   ├── 01_baixar_rede.py         # baixa a rede de bicicleta da zona sul e leste
+│   ├── 02_vincular_pontos.py     # liga bairros e polos aos nós do grafo
+│   ├── 03_calcular_rotas.py      # rota curta e segura de cada par bairro-polo
+│   └── 04_exportar_web.py        # GeoJSON da página em docs/data/
 │
 ├── src/ciclo/                    # biblioteca (sem gráficos nem caminhos fixos)
-│   └── rede.py                   # baixar, recortar, salvar e carregar a rede
+│   ├── rede.py                   # baixar, recortar, salvar e carregar a rede
+│   ├── risco.py                  # fator de risco e peso seguro das arestas
+│   ├── pontos.py                 # polos e ligação de bairros e polos ao grafo
+│   ├── rotas.py                  # Dijkstra, A*, comprimento e exposição ao risco
+│   └── exportar.py               # camadas GeoJSON para a página
 │
 ├── notebooks/
-│   └── 01_rede_e_risco.ipynb
+│   ├── 01_rede_e_risco.ipynb
+│   ├── 02_dijkstra_vs_astar.ipynb
+│   └── 03_diagnostico_desvio.ipynb
 │
-├── docs/                         # página web (GitHub Pages) e GeoJSON exportados
+├── docs/                         # página web (GitHub Pages)
+│   ├── index.html, app.js, estilo.css
+│   └── data/                     # GeoJSON exportados pelo script 04
 └── figures/                      # figuras geradas pelos notebooks
 ```
