@@ -52,4 +52,19 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    camadas = {
+        "malha.geojson": exportar.malha(G),
+        "bairros.geojson": exportar.bairros_web(bairros, tabela),
+        "polos.geojson": exportar.polos_web(od),
+        "rotas.geojson": exportar.rotas_web(G, tabela, risco.nome_peso_alpha),
+    }
+
+    caminho_kruskal = RAIZ / "data/processed/ligacoes_kruskal.csv"
+    if caminho_kruskal.exists():
+        df_kruskal = pd.read_csv(caminho_kruskal)
+        camadas["kruskal.geojson"] = exportar.intervencao_web(G, df_kruskal)
+
+    for nome, gdf in camadas.items():
+        caminho = PASTA_WEB / nome
+        exportar.salvar_geojson(gdf, caminho)
+        print(f"{nome}: {len(gdf)} feições, {caminho.stat().st_size / 1e6:.2f} MB")

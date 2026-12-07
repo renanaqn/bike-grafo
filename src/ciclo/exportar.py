@@ -119,3 +119,17 @@ def _linha_rota(G, texto_nos, peso):
             coords.reverse()  # garante que a geometria vai de u para v
         pontos.extend(coords if not pontos else coords[1:])
     return LineString(pontos)
+def intervencao_web(G, ligacoes_df):
+    """GeoDataFrame com as ligações propostas pelo Kruskal em EPSG:4326."""
+    linhas = []
+    for r in ligacoes_df.itertuples():
+        linhas.append(
+            {
+                "ligacao_id": r.ligacao_id,
+                "frag_origem": int(r.frag_origem),
+                "frag_destino": int(r.frag_destino),
+                "comprimento_m": float(r.comprimento_m),
+                "geometry": _linha_rota(G, r.nos_caminho, "length"),
+            }
+        )
+    return gpd.GeoDataFrame(linhas, crs="EPSG:4326")
