@@ -29,6 +29,7 @@ SCRIPTS = [
     "scripts/01_baixar_rede.py",
     "scripts/02_vincular_pontos.py",
     "scripts/03_calcular_rotas.py",
+    "scripts/05_intervencao_kruskal.py",
     "scripts/04_exportar_web.py",
 ]
 
@@ -36,6 +37,7 @@ NOTEBOOKS = [
     "notebooks/01_rede_e_risco.ipynb",
     "notebooks/02_dijkstra_vs_astar.ipynb",
     "notebooks/03_diagnostico_desvio.ipynb",
+    "notebooks/04_intervencao_kruskal.ipynb",
 ]
 
 GRAFO = RAIZ / "data/raw/rede_sul_leste.graphml"
@@ -44,12 +46,16 @@ SAIDAS_ESPERADAS = [
     "data/raw/rede_sul_leste.graphml",
     "data/processed/origens_destinos_nos.csv",
     "data/processed/rotas_pares.csv",
+    "data/processed/ligacoes_kruskal.csv",
+    "data/processed/impacto_kruskal.csv",
     "docs/data/malha.geojson",
     "docs/data/bairros.geojson",
     "docs/data/polos.geojson",
     "docs/data/rotas.geojson",
+    "docs/data/kruskal.geojson",
     "figures/02_nos_visitados_exemplo.png",
     "figures/03_fator_desvio_bairros.png",
+    "figures/04_intervencao_kruskal.png",
 ]
 
 
