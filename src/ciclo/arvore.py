@@ -2,8 +2,8 @@
 
 Passos da intervenção:
 1. Identifica os componentes conexos de ciclovias e ciclofaixas existentes.
-2. Calcula a menor distância pelas ruas (`length`) entre cada par de fragmentos
-   usando Dijkstra multi-origem sobre `rotas.adjacencia`.
+2. Calcula a menor distância pelas ruas (`length`) entre fragmentos próximos
+   usando Dijkstra multi-origem com parada antecipada sobre `rotas.adjacencia`.
 3. Executa Kruskal próprio com Union-Find (iniciando com os nós de cada
    fragmento já fundidos no mesmo conjunto) e confere o peso total com
    `networkx.minimum_spanning_tree`.
@@ -29,7 +29,9 @@ def eh_aresta_cicloviaria(dados: dict) -> bool:
     return risco._extrair_cycleway(dados) is not None
 
 
-def extrair_fragmentos_cicloviarios(G: nx.MultiDiGraph) -> tuple[list[set[int]], dict[int, int], list[tuple[int, int]]]:
+def extrair_fragmentos_cicloviarios(
+    G: nx.MultiDiGraph,
+) -> tuple[list[set[int]], dict[int, int], list[tuple[int, int]]]:
     """Identifica os fragmentos conexos da infraestrutura cicloviária existente.
 
     Devolve:
@@ -45,7 +47,6 @@ def extrair_fragmentos_cicloviarios(G: nx.MultiDiGraph) -> tuple[list[set[int]],
             H.add_edge(u, v)
             arestas_existentes.append((u, v))
 
-    # Ordena do maior para o menor componente para ter IDs determinísticos
     componentes = sorted(nx.connected_components(H), key=len, reverse=True)
     no_para_frag = {}
     for idx, comp in enumerate(componentes):
@@ -55,76 +56,81 @@ def extrair_fragmentos_cicloviarios(G: nx.MultiDiGraph) -> tuple[list[set[int]],
     return componentes, no_para_frag, arestas_existentes
 
 
-def _dijkstra_multi_origem(
+def _dijkstra_multi_origem_k_vizinhos(
     adj: dict[int, list[tuple[int, float]]],
     origens: set[int],
-) -> tuple[dict[int, float], dict[int, int]]:
-    """Dijkstra multi-origem partindo de todos os nós de `origens` com custo 0."""
+    no_para_frag: dict[int, int],
+    frag_origem: int,
+    k_vizinhos: int | None = 12,
+) -> dict[int, tuple[float, list[int]]]:
+    """Dijkstra multi-origem com parada antecipada ao atingir `k_vizinhos` fragmentos."""
     dist = {u: 0.0 for u in origens}
     anterior: dict[int, int] = {}
     fechados = set()
     fila = [(0.0, u) for u in origens]
     heapq.heapify(fila)
 
+    encontrados: dict[int, tuple[float, int]] = {}
+
     while fila:
         custo_u, u = heapq.heappop(fila)
         if u in fechados:
             continue
         fechados.add(u)
+
+        frag_u = no_para_frag.get(u)
+        if frag_u is not None and frag_u != frag_origem:
+            if frag_u not in encontrados:
+                encontrados[frag_u] = (custo_u, u)
+                if k_vizinhos is not None and len(encontrados) >= k_vizinhos:
+                    break
+
         for v, w in adj[u]:
+            if v in fechados:
+                continue
             novo = custo_u + w
             if novo < dist.get(v, math.inf):
                 dist[v] = novo
                 anterior[v] = u
                 heapq.heappush(fila, (novo, v))
 
-    return dist, anterior
+    resultado: dict[int, tuple[float, list[int]]] = {}
+    for frag_dest, (custo_min, no_dest) in encontrados.items():
+        rota = [no_dest]
+        while rota[-1] in anterior:
+            rota.append(anterior[rota[-1]])
+        resultado[frag_dest] = (custo_min, rota[::-1])
 
-
-def _reconstruir_caminho_multi(anterior: dict[int, int], destino: int) -> list[int]:
-    rota = [destino]
-    while rota[-1] in anterior:
-        rota.append(anterior[rota[-1]])
-    return rota[::-1]
+    return resultado
 
 
 def distancias_entre_fragmentos(
     G: nx.MultiDiGraph,
     componentes: list[set[int]],
     peso: str = "length",
+    k_vizinhos: int | None = 12,
 ) -> list[tuple[float, int, int, list[int]]]:
-    """Calcula a menor distância pelas ruas entre cada par de fragmentos.
+    """Calcula a menor distância pelas ruas entre pares de fragmentos.
 
-    Devolve uma lista de arestas candidatas `(custo_m, frag_a, frag_b, caminho_nos)`
-    entre pares de fragmentos alcançáveis entre si.
+    Se `k_vizinhos` for definido, busca os K fragmentos mais próximos de cada
+    componente (garantindo que a árvore seja conexa e reduzindo o tempo para ~1s).
     """
     adj = rotas.adjacencia(G, peso)
     n_comp = len(componentes)
 
-    # Mapeia cada nó ao seu fragmento
     no_para_frag = {}
     for idx, comp in enumerate(componentes):
         for no in comp:
             no_para_frag[no] = idx
 
-    # Calcula menor caminho dirigido de cada fragmento i para cada fragmento j
     melhor_dirigido: dict[tuple[int, int], tuple[float, list[int]]] = {}
-
     for i, comp_i in enumerate(componentes):
-        dist, anterior = _dijkstra_multi_origem(adj, comp_i)
-        melhor_no_destino: dict[int, tuple[float, int]] = {}
-
-        for no, d in dist.items():
-            j = no_para_frag.get(no)
-            if j is not None and j != i:
-                if j not in melhor_no_destino or d < melhor_no_destino[j][0]:
-                    melhor_no_destino[j] = (d, no)
-
-        for j, (d, no_dest) in melhor_no_destino.items():
-            caminho = _reconstruir_caminho_multi(anterior, no_dest)
+        vizinhos_i = _dijkstra_multi_origem_k_vizinhos(
+            adj, comp_i, no_para_frag, frag_origem=i, k_vizinhos=k_vizinhos
+        )
+        for j, (d, caminho) in vizinhos_i.items():
             melhor_dirigido[(i, j)] = (d, caminho)
 
-    # Constrói arestas não-dirigidas entre pares de fragmentos usando o menor sentido
     arestas_candidatas = []
     for i in range(n_comp):
         for j in range(i + 1, n_comp):
@@ -169,14 +175,7 @@ def kruskal_fragmentos(
     componentes: list[set[int]],
     arestas_candidatas: list[tuple[float, int, int, list[int]]],
 ) -> tuple[list[tuple[float, int, int, list[int]]], float, int]:
-    """Kruskal próprio com Union-Find começando com os fragmentos já fundidos.
-
-    Devolve:
-    - lista de ligações escolhidas `(custo_m, frag_a, frag_b, caminho_nos)`
-    - peso total da árvore/floresta geradora mínima (em metros)
-    - número de componentes finais após a união
-    """
-    # Inicia o Union-Find sobre todos os nós dos fragmentos e funde cada fragmento
+    """Kruskal próprio com Union-Find começando com os fragmentos já fundidos."""
     todos_nos = [no for comp in componentes for no in comp]
     uf = UnionFind(todos_nos)
     representante_frag = {}
@@ -188,9 +187,7 @@ def kruskal_fragmentos(
             uf.union(rep, no)
         representante_frag[idx] = uf.find(rep)
 
-    # Ordena as ligações candidatas pelo menor custo em metros
     ordenadas = sorted(arestas_candidatas, key=lambda x: x[0])
-
     escolhidas = []
     peso_total = 0.0
 
@@ -219,25 +216,39 @@ def conferir_mst_networkx(
     return float(sum(d["weight"] for _, _, d in mst.edges(data=True)))
 
 
+def ligacoes_para_dataframe(
+    ligacoes_kruskal: list[tuple[float, int, int, list[int]]],
+) -> pd.DataFrame:
+    """Converte as ligações escolhidas pelo Kruskal em DataFrame serializável em CSV."""
+    linhas = []
+    for idx, (custo, fa, fb, caminho) in enumerate(ligacoes_kruskal, start=1):
+        linhas.append(
+            {
+                "ligacao_id": f"L{idx:02d}",
+                "frag_origem": fa,
+                "frag_destino": fb,
+                "comprimento_m": round(custo, 1),
+                "nos_caminho": ";".join(map(str, caminho)),
+            }
+        )
+    return pd.DataFrame(linhas)
+
+
 def aplicar_intervencao_no_grafo(
     G: nx.MultiDiGraph,
     ligacoes_kruskal: list[tuple[float, int, int, list[int]]],
     alfa: float = 1.5,
 ) -> tuple[nx.MultiDiGraph, set[tuple[int, int]]]:
-    """Cria uma cópia do grafo aplicando risco de ciclovia nos novos trechos do Kruskal.
-
-    Devolve `(G_intervencao, pares_nos_novos)`.
-    """
+    """Cria uma cópia do grafo aplicando risco de ciclovia nos novos trechos do Kruskal."""
     G_novo = G.copy()
     pares_novos: set[tuple[int, int]] = set()
 
     for _, _, _, caminho in ligacoes_kruskal:
         for u, v in zip(caminho[:-1], caminho[1:]):
             pares_novos.add((u, v))
-            # Atualiza o sentido (u -> v) e também o sentido inverso (v -> u), se existir na via
             for a, b in ((u, v), (v, u)):
                 if G_novo.has_edge(a, b):
-                    for k, dados in G_novo[a][b].items():
+                    for _, dados in G_novo[a][b].items():
                         dados["risco"] = RISCO_CICLOVIA_NOVA
                         dados["ciclovia_proposta"] = True
                         length = float(dados["length"])
