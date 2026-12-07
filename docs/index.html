@@ -3,56 +3,133 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Pedalar com segurança em Natal</title>
-  <meta name="description" content="Quanto custa, em metros a mais, pedalar com segurança na zona sul e leste de Natal.">
+  <title>Pedalar com Segurança em Natal</title>
+  <meta name="description" content="Diagnóstico de segurança cicloviária e planejamento com grafos (DCA/UFRN).">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
   <link rel="stylesheet" href="estilo.css">
   <link rel="icon" href="data:,">
 </head>
 <body>
   <header>
-    <h1>Pedalar cofm segurança em Natal</h1>
-    <p>Quanto custa, em metros a mais, fugir das vias de risco na zona sul e leste da cidade.</p>
+    <div class="brand">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="5.5" cy="17.5" r="3.5"/>
+          <circle cx="18.5" cy="17.5" r="3.5"/>
+          <path d="M15 6a1 1 0 1 0 0-2 1 1 0 0 0 0 2zm-3 11.5V14l-3-3 4-3 2 3h2"/>
+        </svg>
+      </div>
+      <div>
+        <h1>PEDALAR COM SEGURANÇA EM NATAL</h1>
+        <p>Diagnóstico de segurança cicloviária e planejamento com grafos (DCA/UFRN)</p>
+      </div>
+    </div>
+
+    <nav class="top-links" aria-label="Navegação superior">
+      <a href="https://github.com/renanaqn/bike-grafo/tree/main/documentos" target="_blank" rel="noopener">Documentação</a>
+      <a href="https://github.com/renanaqn/bike-grafo" target="_blank" rel="noopener">Código (GitHub)</a>
+      <a href="#como-ler" id="link-sobre">Sobre</a>
+    </nav>
   </header>
 
   <main>
-    <div id="mapa" aria-label="Mapa da zona sul e leste de Natal"></div>
+    <div class="mapa-wrapper">
+      <div id="mapa" aria-label="Mapa da zona sul e leste de Natal"></div>
+
+      <div class="mapa-legenda-flutuante" aria-label="Legenda de rotas e polos">
+        <div class="item-flutuante"><span class="ponto-polo"></span> Polos atratores</div>
+        <div class="item-flutuante"><span class="linha-amostra curta"></span> Mais curta</div>
+        <div class="item-flutuante"><span class="linha-amostra segura"></span> Segura (α = 1,5)</div>
+        <div class="item-flutuante" id="legenda-kruskal-item" hidden><span class="linha-amostra kruskal"></span> Proposta (Kruskal)</div>
+      </div>
+    </div>
 
     <aside id="painel">
-      <section>
-        <h2>O que o mapa mostra</h2>
+      <section class="bloco">
+        <h2>Camadas e Visualização</h2>
         <div class="opcoes" role="radiogroup">
-          <label><input type="radio" name="modo" value="risco" checked> Risco das vias</label>
-          <label><input type="radio" name="modo" value="desvio"> Fator de desvio por bairro</label>
-          <label><input type="radio" name="modo" value="residual"> Risco que sobra na rota segura</label>
+          <label class="toggle-item">
+            <input type="radio" name="modo" value="risco" checked>
+            <span class="toggle-switch"></span>
+            <span class="toggle-texto">Risco das vias (OSM)</span>
+          </label>
+          <div id="legenda" class="legenda-painel"></div>
+
+          <label class="toggle-item">
+            <input type="radio" name="modo" value="desvio">
+            <span class="toggle-switch"></span>
+            <span class="toggle-texto">Fator de desvio por bairro</span>
+          </label>
+
+          <label class="toggle-item">
+            <input type="radio" name="modo" value="residual">
+            <span class="toggle-switch"></span>
+            <span class="toggle-texto">Risco residual</span>
+          </label>
         </div>
+
+        <label class="toggle-item toggle-kruskal" id="box-kruskal" hidden>
+          <input type="checkbox" id="toggle-kruskal" checked>
+          <span class="toggle-switch verde"></span>
+          <span class="toggle-texto">Rede proposta (Kruskal)</span>
+        </label>
+
         <p id="explicacao-modo" class="nota"></p>
-        <div id="legenda"></div>
       </section>
 
-      <section>
+      <section class="bloco">
         <h2>Destino</h2>
-        <select id="polo" aria-label="Polo de destino"></select>
-        <p class="nota">Clique em um bairro no mapa para ver a rota curta e a rota segura até o destino.</p>
+        <div class="select-wrapper">
+          <select id="polo" aria-label="Polo de destino"></select>
+        </div>
+        <p class="nota">Clique em um bairro no mapa para comparar a rota curta e a rota segura até o destino.</p>
       </section>
 
-      <section id="resultado" hidden>
-        <h2 id="resultado-titulo"></h2>
-        <table>
-          <thead><tr><th></th><th>Distância</th><th>Em via de risco alto</th></tr></thead>
-          <tbody>
-            <tr><td><span class="traco curta"></span>Rota curta</td><td id="dist-curta"></td><td id="risco-curta"></td></tr>
-            <tr><td><span class="traco segura"></span>Rota segura</td><td id="dist-segura"></td><td id="risco-segura"></td></tr>
-          </tbody>
-        </table>
-        <p id="resultado-texto"></p>
+      <section class="bloco">
+        <h2 id="resultado-titulo">Métricas &amp; Resultados</h2>
+
+        <div class="cards-metricas">
+          <div class="metrica-card">
+            <span class="metrica-label" id="label-fator">Fator de Desvio (Mediana):</span>
+            <strong class="metrica-valor" id="valor-fator">—</strong>
+          </div>
+          <div class="metrica-card">
+            <span class="metrica-label" id="label-acrescimo">Acréscimo seguro:</span>
+            <div class="metrica-linha-barras">
+              <strong class="metrica-valor destaque" id="valor-acrescimo">—</strong>
+              <div class="mini-barras" id="mini-barras" aria-hidden="true">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="detalhes-rota" class="detalhes-rota" hidden>
+          <table>
+            <thead>
+              <tr><th>Rota</th><th>Distância</th><th>Risco alto</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="traco curta"></span>Curta</td>
+                <td id="dist-curta">—</td>
+                <td id="risco-curta">—</td>
+              </tr>
+              <tr>
+                <td><span class="traco segura"></span>Segura</td>
+                <td id="dist-segura">—</td>
+                <td id="risco-segura">—</td>
+              </tr>
+            </tbody>
+          </table>
+          <p id="resultado-texto" class="insight-texto"></p>
+        </div>
       </section>
 
-      <section class="sobre">
+      <section class="bloco sobre" id="como-ler">
         <h2>Como ler</h2>
-        <p>O <strong>fator de desvio</strong> é a distância da rota segura dividida pela distância da rota curta. Um fator de 1,10 quer dizer que pedalar com segurança custa 10% a mais de caminho.</p>
-        <p>A rota segura pesa cada trecho pelo seu risco (α = 1,5) e por isso evita avenidas sempre que existe outro caminho. Vias de risco alto são as secondary, primary e trunk sem ciclofaixa.</p>
-        <p>Dados do OpenStreetMap. Código e análise no <a href="https://github.com/renanaqn/bike-grafo">repositório do projeto</a>.</p>
+        <p>O <strong>fator de desvio</strong> é a distância da rota segura dividida pela rota curta. Um valor de <strong>1,25x</strong> indica 25% de caminho extra para evitar avenidas perigosas.</p>
+        <p><strong>Insights:</strong> A rota segura pondera cada via pelo risco (α = 1,5), priorizando ciclovias e ruas locais.</p>
       </section>
     </aside>
   </main>
