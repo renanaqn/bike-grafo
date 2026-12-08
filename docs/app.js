@@ -103,7 +103,8 @@ function estiloMalha(feicao) {
 function estiloBairro(feicao) {
   const selecionado = feicao.properties.bairro === estado.bairro;
   const base = {
-    color: selecionado ? "#ffffff" : "#4b5563",
+    // Cinza para não confundir com a rota curta, que é branca.
+    color: selecionado ? "#94a3b8" : "#4b5563",
     weight: selecionado ? 2.5 : 1,
   };
   if (estado.modo === "risco") {
@@ -207,10 +208,14 @@ function desenharRota() {
   if (!curta || !segura) return;
 
   const opcoes = { pane: "rotas", interactive: false };
-  // Brilho suave + linha principal verde néon na rota segura
-  L.geoJSON(segura.geometria, { ...opcoes, style: { color: "#2ee56b", weight: 10, opacity: 0.25 } }).addTo(camadaRotas);
-  L.geoJSON(segura.geometria, { ...opcoes, style: { color: "#2ee56b", weight: 4.5, opacity: 1 } }).addTo(camadaRotas);
-  L.geoJSON(curta.geometria, { ...opcoes, style: { color: "#ff6b4a", weight: 3, opacity: 0.95, dashArray: "6 6" } }).addTo(camadaRotas);
+  // Cores fora da escala de risco da malha: segura em azul, curta em branco tracejado.
+  // Os contornos escuros vêm primeiro e separam a rota da via colorida embaixo dela.
+  // Nos trechos em comum, o tracejado branco aparece por dentro do azul.
+  const contorno = { color: "#0b0f14", opacity: 0.9 };
+  L.geoJSON(curta.geometria, { ...opcoes, style: { ...contorno, weight: 6 } }).addTo(camadaRotas);
+  L.geoJSON(segura.geometria, { ...opcoes, style: { ...contorno, weight: 9 } }).addTo(camadaRotas);
+  L.geoJSON(segura.geometria, { ...opcoes, style: { color: "#4c8dff", weight: 6, opacity: 1 } }).addTo(camadaRotas);
+  L.geoJSON(curta.geometria, { ...opcoes, style: { color: "#f8fafc", weight: 2.5, opacity: 1, dashArray: "8 6" } }).addTo(camadaRotas);
 
   mapa.fitBounds(camadaRotas.getBounds(), { padding: [45, 45] });
 }

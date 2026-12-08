@@ -9,8 +9,8 @@
   --texto-suave: #9ba7b2;
   --verde-neon: #2ee56b;
   --azul-ativo: #388bfd;
-  --curta: #ff6b4a;
-  --segura: #2ee56b;
+  --curta: #f8fafc;
+  --segura: #4c8dff;
   --kruskal: #00e5ff;
 }
 
@@ -162,8 +162,7 @@ main {
 }
 
 .linha-amostra.segura {
-  border-top: 3.5px solid var(--segura);
-  box-shadow: 0 0 8px rgba(46, 229, 107, 0.6);
+  border-top: 4px solid var(--segura);
 }
 
 .linha-amostra.kruskal {
@@ -488,7 +487,9 @@ td:not(:first-child), th:not(:first-child) {
   body, html {
     height: auto;
   }
-  .leaflet-tile-pane {
-  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) grayscale(25%);
 }
+
+/* Mapa de fundo escuro (OpenStreetMap invertido) em todas as telas */
+.leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) grayscale(25%);
 }
