@@ -308,12 +308,12 @@ async function iniciar() {
     atualizar();
   });
 
-  for (const opcao of document.querySelectorAll('input[name="modo"]')) {
-    opcao.addEventListener("change", () => {
-      estado.modo = opcao.value;
-      atualizar();
-    });
-  }
+  const seletorModo = document.getElementById("modo");
+  seletorModo.value = estado.modo;
+  seletorModo.addEventListener("change", () => {
+    estado.modo = seletorModo.value;
+    atualizar();
+  });
 
   atualizar();
 }
