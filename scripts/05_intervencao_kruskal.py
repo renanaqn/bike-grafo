@@ -62,7 +62,13 @@ def main():
     df_ufrn = df_impacto[df_impacto["polo_id"] == "P1"]
     antes = int((df_ufrn["fator_desvio_antes"] > LIMIAR_DESVIO_ALTO).sum())
     depois = int((df_ufrn["fator_desvio_depois"] > LIMIAR_DESVIO_ALTO).sum())
-    veredito = "CONFIRMADA" if depois <= (antes / 2.0) else "REFUTADA"
+    # Sem bairro com desvio alto antes, não há o que reduzir: a H3 não pode ser testada.
+    if antes == 0:
+        veredito = "NÃO TESTÁVEL (nenhum bairro com desvio alto antes da intervenção)"
+    elif depois <= antes / 2.0:
+        veredito = "CONFIRMADA"
+    else:
+        veredito = "REFUTADA"
 
     print(f"\nHipótese H3 (UFRN): bairros com desvio > 1,2 passaram de {antes} para {depois} -> {veredito}")
     print(f"Arquivos salvos em {PASTA_PROCESSED}")
