@@ -5,12 +5,14 @@ Entradas:
 - data/raw/bairros_area.geojson            (scripts/01_baixar_rede.py)
 - data/processed/origens_destinos_nos.csv  (scripts/02_vincular_pontos.py)
 - data/processed/rotas_pares.csv           (scripts/03_calcular_rotas.py)
+- data/processed/ligacoes_kruskal.csv      (scripts/05_intervencao_kruskal.py, opcional)
 
 Saídas em docs/data/:
 - malha.geojson    ruas com o fator de risco, uma linha por via
 - bairros.geojson  polígonos com o fator de desvio e o risco residual de cada α
 - polos.geojson    os polos
 - rotas.geojson    rota curta de cada par e rota segura de cada α > 0
+- kruskal.geojson  ligações da rede proposta, se o script 05 já tiver rodado
 
 Uso: python scripts/04_exportar_web.py
 """
@@ -45,6 +47,13 @@ def main():
         "polos.geojson": exportar.polos_web(od),
         "rotas.geojson": exportar.rotas_web(G, tabela, risco.nome_peso_alpha),
     }
+
+    # A camada da rede proposta só existe depois do scripts/05_intervencao_kruskal.py.
+    caminho_kruskal = RAIZ / "data/processed/ligacoes_kruskal.csv"
+    if caminho_kruskal.exists():
+        ligacoes = pd.read_csv(caminho_kruskal)
+        camadas["kruskal.geojson"] = exportar.intervencao_web(G, ligacoes)
+
     for nome, gdf in camadas.items():
         caminho = PASTA_WEB / nome
         exportar.salvar_geojson(gdf, caminho)
@@ -52,19 +61,4 @@ def main():
 
 
 if __name__ == "__main__":
-    camadas = {
-        "malha.geojson": exportar.malha(G),
-        "bairros.geojson": exportar.bairros_web(bairros, tabela),
-        "polos.geojson": exportar.polos_web(od),
-        "rotas.geojson": exportar.rotas_web(G, tabela, risco.nome_peso_alpha),
-    }
-
-    caminho_kruskal = RAIZ / "data/processed/ligacoes_kruskal.csv"
-    if caminho_kruskal.exists():
-        df_kruskal = pd.read_csv(caminho_kruskal)
-        camadas["kruskal.geojson"] = exportar.intervencao_web(G, df_kruskal)
-
-    for nome, gdf in camadas.items():
-        caminho = PASTA_WEB / nome
-        exportar.salvar_geojson(gdf, caminho)
-        print(f"{nome}: {len(gdf)} feições, {caminho.stat().st_size / 1e6:.2f} MB")
+    main()
