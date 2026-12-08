@@ -39,7 +39,7 @@
       <div class="mapa-legenda-flutuante" aria-label="Legenda de rotas e polos">
         <div class="item-flutuante"><span class="ponto-polo"></span> Polos atratores</div>
         <div class="item-flutuante"><span class="linha-amostra curta"></span> Mais curta</div>
-        <div class="item-flutuante"><span class="linha-amostra segura"></span> Segura (α = 1,5)</div>
+        <div class="item-flutuante"><span class="linha-amostra segura"></span> <span id="legenda-segura">Segura (α = 1,5)</span></div>
         <div class="item-flutuante" id="legenda-kruskal-item" hidden><span class="linha-amostra kruskal"></span> Proposta (Kruskal)</div>
       </div>
     </div>
@@ -70,6 +70,44 @@
           <select id="polo" aria-label="Polo de destino"></select>
         </div>
         <p class="nota">Clique em um bairro no mapa para comparar a rota curta e a rota segura até o destino.</p>
+      </section>
+
+      <section class="bloco">
+        <h2>Peso do risco (α)</h2>
+        <div class="select-wrapper">
+          <select id="alfa" aria-label="Peso do risco na rota segura">
+            <option value="0.5">α = 0,5: aceita pouco desvio</option>
+            <option value="1.5">α = 1,5: valor principal</option>
+            <option value="3">α = 3: evita mais o risco</option>
+          </select>
+        </div>
+        <p class="nota">A rota segura usa o peso comprimento x (1 + α x risco). Quanto maior o α, mais metros a rota aceita pedalar para fugir de vias de risco.</p>
+      </section>
+
+      <section class="bloco">
+        <h2>Dijkstra x A*</h2>
+        <div class="select-wrapper">
+          <select id="busca" aria-label="Nós visitados pela busca">
+            <option value="">Não mostrar os nós visitados</option>
+            <option value="dijkstra|curta">Dijkstra, rota curta</option>
+            <option value="astar|curta">A*, rota curta</option>
+            <option value="dijkstra|segura">Dijkstra, rota segura</option>
+            <option value="astar|segura">A*, rota segura</option>
+          </select>
+        </div>
+        <div id="detalhes-busca" class="detalhes-rota" hidden>
+          <table>
+            <thead>
+              <tr><th>Nós visitados</th><th>Curta</th><th>Segura</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Dijkstra</td><td id="busca-dijkstra-curta">—</td><td id="busca-dijkstra-segura">—</td></tr>
+              <tr><td>A*</td><td id="busca-astar-curta">—</td><td id="busca-astar-segura">—</td></tr>
+              <tr><td>A* / Dijkstra</td><td id="busca-razao-curta">—</td><td id="busca-razao-segura">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p id="nota-busca" class="nota">Os dois algoritmos acham a mesma rota. Escolha um e clique em um bairro para ver, em lilás, os nós que ele visitou até chegar ao destino.</p>
       </section>
 
       <section class="bloco">
@@ -116,7 +154,7 @@
       <section class="bloco sobre" id="como-ler">
         <h2>Como ler</h2>
         <p>O <strong>fator de desvio</strong> é a distância da rota segura dividida pela rota curta. Um valor de <strong>1,25x</strong> indica 25% de caminho extra para evitar avenidas perigosas.</p>
-        <p><strong>Insights:</strong> A rota segura pondera cada via pelo risco (α = 1,5), priorizando ciclovias e ruas locais.</p>
+        <p><strong>Insights:</strong> A rota segura pondera cada via pelo risco (α = 1,5 por padrão), priorizando ciclovias e ruas locais.</p>
       </section>
     </aside>
   </main>
