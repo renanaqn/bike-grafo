@@ -47,34 +47,21 @@
     <aside id="painel">
       <section class="bloco">
         <h2>Camadas e Visualização</h2>
-        <div class="opcoes" role="radiogroup">
-          <label class="toggle-item">
-            <input type="radio" name="modo" value="risco" checked>
-            <span class="toggle-switch"></span>
-            <span class="toggle-texto">Risco das vias (OSM)</span>
-          </label>
-          <div id="legenda" class="legenda-painel"></div>
-
-          <label class="toggle-item">
-            <input type="radio" name="modo" value="desvio">
-            <span class="toggle-switch"></span>
-            <span class="toggle-texto">Fator de desvio por bairro</span>
-          </label>
-
-          <label class="toggle-item">
-            <input type="radio" name="modo" value="residual">
-            <span class="toggle-switch"></span>
-            <span class="toggle-texto">Risco residual</span>
-          </label>
+        <div class="select-wrapper">
+          <select id="modo" aria-label="O que o mapa mostra">
+            <option value="risco">Risco das vias (OSM)</option>
+            <option value="desvio">Fator de desvio por bairro</option>
+            <option value="residual">Risco residual</option>
+          </select>
         </div>
+        <div id="legenda" class="legenda-painel"></div>
+        <p id="explicacao-modo" class="nota"></p>
 
         <label class="toggle-item toggle-kruskal" id="box-kruskal" hidden>
           <input type="checkbox" id="toggle-kruskal" checked>
           <span class="toggle-switch verde"></span>
           <span class="toggle-texto">Rede proposta (Kruskal)</span>
         </label>
-
-        <p id="explicacao-modo" class="nota"></p>
       </section>
 
       <section class="bloco">
