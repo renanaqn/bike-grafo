@@ -5,10 +5,10 @@ const ALFA = 1.5;
 
 const FAIXAS = {
   risco: [
-    [0.2, "#2ee56b", "<0.2"],
-    [0.4, "#b8e144", "0.2-0.4"],
-    [0.7, "#ff9f1c", "0.4-0.7"],
-    [Infinity, "#ff3b30", ">0.7"],
+    [0.12, "#2ee56b", "Ciclovia (≤0,12)"],
+    [0.35, "#475569", "Local (0,12-0,35)"],
+    [0.69, "#f59e0b", "Coletora (0,35-0,7)"],
+    [Infinity, "#ff3b30", "Risco alto (≥0,7)"],
   ],
   desvio: [
     [1.02, "#2b5c8f", "≤1.02"],
@@ -26,7 +26,7 @@ const FAIXAS = {
 };
 
 const GRADIENTES = {
-  risco: "linear-gradient(90deg, #2ee56b 0%, #b8e144 33%, #ff9f1c 66%, #ff3b30 100%)",
+  risco: "linear-gradient(90deg, #2ee56b 0%, #475569 33%, #f59e0b 66%, #ff3b30 100%)",
   desvio: "linear-gradient(90deg, #2b5c8f 0%, #388bfd 25%, #f59e0b 55%, #f97316 80%, #ef4444 100%)",
   residual: "linear-gradient(90deg, #10b981 0%, #f59e0b 35%, #f97316 70%, #ef4444 100%)",
 };
@@ -89,7 +89,13 @@ function valorBairro(bairro) {
 
 function estiloMalha(feicao) {
   if (estado.modo === "risco") {
-    return { color: corDaFaixa("risco", feicao.properties.risco), weight: 1.5, opacity: 0.9 };
+    const r = feicao.properties.risco;
+    const destaque = r <= 0.12 || r >= 0.7;
+    return {
+      color: corDaFaixa("risco", r),
+      weight: destaque ? 2.2 : 1.0,
+      opacity: destaque ? 0.95 : 0.55,
+    };
   }
   return { color: "#4b5563", weight: 0.6, opacity: 0.35 };
 }
