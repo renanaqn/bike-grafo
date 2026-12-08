@@ -488,4 +488,7 @@ td:not(:first-child), th:not(:first-child) {
   body, html {
     height: auto;
   }
+  .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(90%) grayscale(25%);
+}
 }

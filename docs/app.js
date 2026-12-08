@@ -45,11 +45,10 @@ let camadaMalha, camadaBairros, camadaRotas, camadaKruskal, marcadoresPolos;
 
 const mapa = L.map("mapa", { zoomSnap: 0.25 }).setView([-5.83, -35.2], 12.5);
 
-// Mapa base escuro (CartoDB Dark Matter)
-L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png", {
+// Mapa base oficial do OpenStreetMap (gratuito e sem necessidade de API Key)
+L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
   attribution:
     'DCA/UFRN &bull; Dados: <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &bull; Algoritmos: Dijkstra, A* e Kruskal',
-  subdomains: "abcd",
   maxZoom: 19,
 }).addTo(mapa);
 
