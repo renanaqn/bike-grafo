@@ -450,6 +450,15 @@ async function iniciar() {
         layer.bindTooltip(`Ligação Kruskal ${f.properties.ligacao_id} (${Math.round(f.properties.comprimento_m)} m)`);
       },
     }).addTo(mapa);
+    // O efeito nas rotas vem do notebook 04 (α = 1,5), que recalcula todas as rotas seguras com a rede proposta.
+    const totalKm = dadosKruskal.features.reduce((soma, f) => soma + f.properties.comprimento_m, 0) / 1000;
+    const nota = document.getElementById("nota-kruskal");
+    nota.textContent =
+      `Menor conjunto de trechos novos que liga as ciclovias existentes: ${dadosKruskal.features.length} ligações, ` +
+      `${formatoKm.format(totalKm)} km no total. Com elas, a rota segura muda em 39 dos 147 pares bairro-polo, ` +
+      "e a parte do caminho em via de risco alto cai, em média, de 20% para 19%. O efeito é pequeno porque o " +
+      "Kruskal liga as ciclovias mais próximas entre si, e não os trechos por onde as rotas passam.";
+    nota.hidden = false;
     document.getElementById("box-kruskal").hidden = false;
     document.getElementById("legenda-kruskal-item").hidden = false;
     document.getElementById("toggle-kruskal").addEventListener("change", (e) => {
