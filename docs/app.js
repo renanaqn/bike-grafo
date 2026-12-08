@@ -1,7 +1,6 @@
 // Página interativa: diagnóstico de risco cicloviário, fator de desvio e intervenção Kruskal.
 // Lê os dados pré-calculados em data/*.geojson.
 
-const ALFA = 1.5;
 
 const FAIXAS = {
   risco: [
@@ -37,7 +36,7 @@ const EXPLICACAO = {
   residual: "Fração da rota segura que ainda passa por vias de risco alto (≥ 0,7) por falta de alternativa calma.",
 };
 
-const estado = { modo: "risco", polo: "P1", bairro: null, mostrarKruskal: true };
+const estado = { modo: "risco", polo: "P1", alfa: 1.5, bairro: null, mostrarKruskal: true };
 const rotas = {};
 const nomesPolos = {};
 const listaBairros = [];
@@ -55,13 +54,18 @@ L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
 mapa.createPane("malha").style.zIndex = 350;
 mapa.createPane("bairros").style.zIndex = 400;
 mapa.createPane("kruskal").style.zIndex = 430;
+mapa.createPane("visitados").style.zIndex = 445;
+// O canvas dos nós visitados cobre o mapa todo: sem isto, ele engole o clique nos bairros.
+mapa.getPane("visitados").style.pointerEvents = "none";
+const rendererVisitados = L.canvas({ pane: "visitados" });
 mapa.createPane("rotas").style.zIndex = 460;
 mapa.createPane("polos").style.zIndex = 500;
 
 const formatoKm = new Intl.NumberFormat("pt-BR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const formatoInt = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 0 });
 const formatoFator = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const formatoPct = new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 0 });
+const formatoAlfa = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const formatoPct =new Intl.NumberFormat("pt-BR", { style: "percent", maximumFractionDigits: 0 });
 
 function corDaFaixa(modo, valor) {
   for (const [limite, cor] of FAIXAS[modo]) {
@@ -82,7 +86,7 @@ function mediana(valores) {
 }
 
 function valorBairro(bairro) {
-  const segura = rotas[`${bairro}|${estado.polo}|${ALFA}`];
+  const segura = rotas[`${bairro}|${estado.polo}|${estado.alfa}`];
   if (!segura) return null;
   return estado.modo === "residual" ? segura.frac_risco_alto : segura.fator_desvio;
 }
@@ -153,7 +157,7 @@ function atualizarMetricas() {
     const acrescimos = [];
     for (const b of listaBairros) {
       const c = rotas[`${b}|${estado.polo}|curta`];
-      const s = rotas[`${b}|${estado.polo}|${ALFA}`];
+      const s = rotas[`${b}|${estado.polo}|${estado.alfa}`];
       if (c && s) {
         fatores.push(s.fator_desvio);
         acrescimos.push(Math.max(0, s.dist_m - c.dist_m));
@@ -169,7 +173,7 @@ function atualizarMetricas() {
   }
 
   const curta = rotas[`${estado.bairro}|${estado.polo}|curta`];
-  const segura = rotas[`${estado.bairro}|${estado.polo}|${ALFA}`];
+  const segura = rotas[`${estado.bairro}|${estado.polo}|${estado.alfa}`];
   if (!curta || !segura) {
     detalhes.hidden = true;
     return;
@@ -204,7 +208,7 @@ function desenharRota() {
   if (!estado.bairro) return;
 
   const curta = rotas[`${estado.bairro}|${estado.polo}|curta`];
-  const segura = rotas[`${estado.bairro}|${estado.polo}|${ALFA}`];
+  const segura = rotas[`${estado.bairro}|${estado.polo}|${estado.alfa}`];
   if (!curta || !segura) return;
 
   const opcoes = { pane: "rotas", interactive: false };
@@ -220,6 +224,169 @@ function desenharRota() {
   mapa.fitBounds(camadaRotas.getBounds(), { padding: [45, 45] });
 }
 
+// ---------------------------------------------------------------------------
+// Dijkstra × A* no navegador. É o mesmo algoritmo de src/ciclo/rotas.py, só que
+// em JavaScript, para mostrar os nós que cada busca visita. O grafo (data/grafo.json)
+// só é baixado quando o visitante escolhe uma busca.
+
+const RAIO_TERRA_M = 6371009; // o mesmo de rotas.py
+const GRAU = Math.PI / 180;
+let grafo = null;
+const adjacencias = {}; // uma lista de adjacência por α (α = 0 é a rota curta)
+const buscas = {}; // resultados já calculados, por bairro, polo e α
+let camadaVisitados;
+
+async function carregarGrafo() {
+  if (!grafo) {
+    const resposta = await fetch("data/grafo.json");
+    if (!resposta.ok) throw new Error("não foi possível carregar data/grafo.json");
+    grafo = await resposta.json();
+  }
+}
+
+// Para cada nó, a lista [vizinho, custo] com a aresta de menor peso, como rotas.adjacencia.
+function adjacencia(alfa) {
+  if (!adjacencias[alfa]) {
+    const menor = grafo.nos.map(() => new Map());
+    for (const [u, v, comprimento, risco] of grafo.arestas) {
+      const peso = comprimento * (1.0 + alfa * risco);
+      if (!menor[u].has(v) || peso < menor[u].get(v)) menor[u].set(v, peso);
+    }
+    adjacencias[alfa] = menor.map((vizinhos) => [...vizinhos]);
+  }
+  return adjacencias[alfa];
+}
+
+// Distância em linha reta (great-circle), a heurística do A*, como rotas.distancia_reta.
+function distanciaReta(a, b) {
+  const [lon1, lat1] = grafo.nos[a];
+  const [lon2, lat2] = grafo.nos[b];
+  const p1 = lat1 * GRAU, p2 = lat2 * GRAU;
+  const h = Math.sin((p2 - p1) / 2) ** 2 + Math.cos(p1) * Math.cos(p2) * Math.sin((lon2 * GRAU - lon1 * GRAU) / 2) ** 2;
+  return 2 * RAIO_TERRA_M * Math.asin(Math.sqrt(Math.min(1, h)));
+}
+
+// Fila de prioridade (heap binário) de pares [prioridade, nó]. Empates são decididos
+// pelo nó, como nas tuplas do heapq; os nós estão numerados na ordem do id do OSM.
+function vemAntes(a, b) {
+  return a[0] < b[0] || (a[0] === b[0] && a[1] < b[1]);
+}
+
+function inserir(fila, item) {
+  fila.push(item);
+  let i = fila.length - 1;
+  while (i > 0) {
+    const pai = (i - 1) >> 1;
+    if (!vemAntes(fila[i], fila[pai])) break;
+    [fila[i], fila[pai]] = [fila[pai], fila[i]];
+    i = pai;
+  }
+}
+
+function retirar(fila) {
+  const topo = fila[0];
+  const ultimo = fila.pop();
+  if (fila.length) {
+    fila[0] = ultimo;
+    let i = 0;
+    while (true) {
+      const esq = 2 * i + 1, dir = esq + 1;
+      let menor = i;
+      if (esq < fila.length && vemAntes(fila[esq], fila[menor])) menor = esq;
+      if (dir < fila.length && vemAntes(fila[dir], fila[menor])) menor = dir;
+      if (menor === i) break;
+      [fila[i], fila[menor]] = [fila[menor], fila[i]];
+      i = menor;
+    }
+  }
+  return topo;
+}
+
+// A*, como rotas.astar. Com usarHeuristica = false a heurística é zero, e a busca é o Dijkstra.
+function buscar(origem, destino, alfa, usarHeuristica) {
+  const adj = adjacencia(alfa);
+  const h = usarHeuristica ? (no) => distanciaReta(no, destino) : () => 0;
+  const custo = new Map([[origem, 0]]);
+  const fechados = new Set();
+  const visitados = [];
+  const fila = [];
+  inserir(fila, [h(origem), origem]);
+
+  while (fila.length) {
+    const [, u] = retirar(fila);
+    if (fechados.has(u)) continue; // entrada antiga na fila, o nó já foi fechado com custo menor
+    fechados.add(u);
+    visitados.push(u);
+    if (u === destino) return { custo: custo.get(u), visitados };
+    for (const [v, w] of adj[u]) {
+      const novo = custo.get(u) + w;
+      if (novo < (custo.has(v) ? custo.get(v) : Infinity)) {
+        custo.set(v, novo);
+        inserir(fila, [novo + h(v), v]);
+      }
+    }
+  }
+  return { custo: Infinity, visitados };
+}
+
+// As quatro buscas do par selecionado: Dijkstra e A*, para a rota curta e a segura.
+function buscasDoPar() {
+  const chave = `${estado.bairro}|${estado.polo}|${estado.alfa}`;
+  if (!buscas[chave]) {
+    const origem = grafo.bairros[estado.bairro];
+    const destino = grafo.polos[estado.polo];
+    buscas[chave] = {
+      "dijkstra|curta": buscar(origem, destino, 0, false),
+      "astar|curta": buscar(origem, destino, 0, true),
+      "dijkstra|segura": buscar(origem, destino, estado.alfa, false),
+      "astar|segura": buscar(origem, destino, estado.alfa, true),
+    };
+  }
+  return buscas[chave];
+}
+
+async function atualizarBusca() {
+  const escolha = document.getElementById("busca").value;
+  const detalhes = document.getElementById("detalhes-busca");
+  camadaVisitados.clearLayers();
+  if (!escolha || !estado.bairro) {
+    detalhes.hidden = true;
+    return;
+  }
+
+  const pedido = `${escolha}|${estado.bairro}|${estado.polo}|${estado.alfa}`;
+  await carregarGrafo();
+  // Se o visitante mudou algo enquanto o grafo carregava, este pedido ficou velho.
+  if (pedido !== `${document.getElementById("busca").value}|${estado.bairro}|${estado.polo}|${estado.alfa}`) return;
+
+  const r = buscasDoPar();
+  for (const rota of ["curta", "segura"]) {
+    const nDijkstra = r[`dijkstra|${rota}`].visitados.length;
+    const nAstar = r[`astar|${rota}`].visitados.length;
+    document.getElementById(`busca-dijkstra-${rota}`).textContent = formatoInt.format(nDijkstra);
+    document.getElementById(`busca-astar-${rota}`).textContent = formatoInt.format(nAstar);
+    document.getElementById(`busca-razao-${rota}`).textContent = formatoPct.format(nAstar / nDijkstra);
+  }
+  detalhes.hidden = false;
+
+  // Enquadra a área visitada pelo Dijkstra, que contém a do A*: os dois ficam no mesmo zoom.
+  const rota = escolha.split("|")[1];
+  const area = r[`dijkstra|${rota}`].visitados.map((no) => [grafo.nos[no][1], grafo.nos[no][0]]);
+  mapa.fitBounds(L.latLngBounds(area), { padding: [20, 20] });
+
+  for (const no of r[escolha].visitados) {
+    const [lon, lat] = grafo.nos[no];
+    L.circleMarker([lat, lon], {
+      renderer: rendererVisitados,
+      radius: 2,
+      stroke: false,
+      fillColor: "#c084fc",
+      fillOpacity: 0.85,
+      interactive: false,
+    }).addTo(camadaVisitados);
+  }
+}
+
 function atualizar() {
   camadaMalha.setStyle(estiloMalha);
   camadaBairros.setStyle(estiloBairro);
@@ -229,9 +396,13 @@ function atualizar() {
     if (!estado.mostrarKruskal && mapa.hasLayer(camadaKruskal)) mapa.removeLayer(camadaKruskal);
   }
   desenharLegenda();
+  document.getElementById("legenda-segura").textContent = `Segura (α = ${formatoAlfa.format(estado.alfa)})`;
   desenharPolos();
   desenharRota();
   atualizarMetricas();
+  atualizarBusca().catch((erro) => {
+    document.getElementById("nota-busca").textContent = `Erro ao carregar o grafo (${erro.message}).`;
+  });
 }
 
 async function carregar(nome) {
@@ -290,6 +461,8 @@ async function iniciar() {
   }
 
   camadaRotas = L.featureGroup().addTo(mapa);
+  camadaVisitados = L.layerGroup().addTo(mapa);
+  document.getElementById("busca").addEventListener("change", atualizar);
 
   const seletor = document.getElementById("polo");
   marcadoresPolos = L.featureGroup().addTo(mapa);
@@ -310,6 +483,13 @@ async function iniciar() {
   seletor.value = estado.polo;
   seletor.addEventListener("change", () => {
     estado.polo = seletor.value;
+    atualizar();
+  });
+
+  const seletorAlfa = document.getElementById("alfa");
+  seletorAlfa.value = String(estado.alfa);
+  seletorAlfa.addEventListener("change", () => {
+    estado.alfa = Number(seletorAlfa.value);
     atualizar();
   });
 

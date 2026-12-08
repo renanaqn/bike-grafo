@@ -86,6 +86,26 @@ def polos_web(origens_destinos):
     ).reset_index(drop=True)
 
 
+def grafo_web(G, origens_destinos):
+    """Grafo compacto para a página rodar Dijkstra e A* no navegador.
+
+    Os nós são numerados na ordem do id do OSM, para que a fila de prioridade da
+    página desempate como o `heapq` do Python, que compara o id do nó. As arestas
+    seguem a ordem de `G.edges`, a mesma usada por `rotas.adjacencia`.
+    """
+    nos = sorted(G.nodes)
+    indice = {no: i for i, no in enumerate(nos)}
+    od = origens_destinos
+    return {
+        # [lon, lat]: o OSM grava coordenadas com 7 casas, então o arredondamento não muda nada
+        "nos": [[round(G.nodes[n]["x"], 7), round(G.nodes[n]["y"], 7)] for n in nos],
+        # [origem, destino, comprimento em m, risco]
+        "arestas": [[indice[u], indice[v], d["length"], d["risco"]] for u, v, d in G.edges(data=True)],
+        "bairros": {r.nome: indice[r.no_grafo] for r in od[od["tipo"] == "origem_bairro"].itertuples()},
+        "polos": {r.id: indice[r.no_grafo] for r in od[od["tipo"] == "destino_polo"].itertuples()},
+    }
+
+
 def salvar_geojson(gdf, caminho, casas=5):
     """Grava em GeoJSON (RFC 7946) com as coordenadas arredondadas em `casas` decimais."""
     gdf.to_file(caminho, driver="GeoJSON", COORDINATE_PRECISION=casas, RFC7946="YES")

@@ -53,6 +53,7 @@ SAIDAS_ESPERADAS = [
     "docs/data/polos.geojson",
     "docs/data/rotas.geojson",
     "docs/data/kruskal.geojson",
+    "docs/data/grafo.json",
     "figures/02_nos_visitados_exemplo.png",
     "figures/03_fator_desvio_bairros.png",
     "figures/04_intervencao_kruskal.png",

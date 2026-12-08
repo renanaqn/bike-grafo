@@ -13,10 +13,12 @@ Saídas em docs/data/:
 - polos.geojson    os polos
 - rotas.geojson    rota curta de cada par e rota segura de cada α > 0
 - kruskal.geojson  ligações da rede proposta, se o script 05 já tiver rodado
+- grafo.json       grafo compacto para a página rodar Dijkstra e A*
 
 Uso: python scripts/04_exportar_web.py
 """
 
+import json
 import sys
 from pathlib import Path
 
@@ -58,6 +60,11 @@ def main():
         caminho = PASTA_WEB / nome
         exportar.salvar_geojson(gdf, caminho)
         print(f"{nome}: {len(gdf)} feições, {caminho.stat().st_size / 1e6:.2f} MB")
+
+    grafo = exportar.grafo_web(G, od)
+    caminho = PASTA_WEB / "grafo.json"
+    caminho.write_text(json.dumps(grafo, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    print(f"grafo.json: {len(grafo['nos'])} nós, {len(grafo['arestas'])} arestas, {caminho.stat().st_size / 1e6:.2f} MB")
 
 
 if __name__ == "__main__":
