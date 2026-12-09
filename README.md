@@ -5,7 +5,7 @@ Projeto final de Algoritmos e Estrutura de Dados II (DCA3702), DCA/UFRN, Prof. I
 O projeto modela as ruas de Natal como um grafo e usa caminhos mínimos (Dijkstra e A\*) e árvore geradora mínima (Kruskal) para responder duas perguntas: **quanto custa pedalar com segurança na cidade e onde investir em ciclofaixas para reduzir esse custo**.
 
 - **Página web:** https://renanaqn.github.io/bike-grafo/
-- **Vídeo:** _(link do vídeo)_
+- [Link do Vídeo no Youtube](https://youtu.be/Ym2PzVgZArE)
 
 ## Integrantes
 
