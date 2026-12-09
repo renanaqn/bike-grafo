@@ -74,6 +74,23 @@ Fator de risco, área de estudo, limitações do OSMnx e o registro de decisões
 | Union-find | `src/ciclo/arvore.py`, `UnionFind` | começar o Kruskal com os fragmentos de ciclovia já unidos e evitar ciclos |
 | Kruskal (árvore geradora mínima) | `src/ciclo/arvore.py`, `kruskal_fragmentos`; notebook 04 | menor conjunto de trechos novos que liga a rede cicloviária, conferido com `networkx.minimum_spanning_tree` |
 
+## Bibliotecas e o papel de cada uma
+
+Os algoritmos do projeto (Dijkstra, A\*, union-find e Kruskal) são implementações próprias. As bibliotecas obtêm os dados, conferem os resultados e desenham os mapas.
+
+| Biblioteca | Papel na solução |
+|---|---|
+| [OSMnx](https://github.com/gboeing/osmnx) | baixa a rede de bicicleta e os limites dos bairros do OpenStreetMap, mantém o maior componente fortemente conexo e liga cada bairro e polo ao nó mais próximo do grafo |
+| [NetworkX](https://github.com/networkx/networkx) | guarda o grafo (MultiDiGraph), acha componentes conexos e confere os nossos resultados: `shortest_path_length` para o Dijkstra e o A\*, `minimum_spanning_tree` para o Kruskal |
+| [GeoPandas](https://github.com/geopandas/geopandas), shapely e pyproj | geometrias dos bairros, das rotas e da malha, troca de projeção (graus e metros) e gravação dos GeoJSON da página |
+| pandas | tabelas de pares bairro-polo, rotas e resultados |
+| scikit-learn | usado internamente pelo OSMnx para achar o nó mais próximo de um ponto |
+| matplotlib | figuras dos notebooks |
+| Jupyter | notebooks de análise, executados pelo `run_all.py` com `nbconvert` |
+| [Leaflet](https://github.com/Leaflet/Leaflet) 1.9.4 | mapa interativo da página, carregado de CDN; o mapa de fundo vem dos tiles do OpenStreetMap |
+
+As versões estão fixadas em `requirements.txt`.
+
 ## Como executar
 
 ```bash
@@ -84,7 +101,7 @@ python -m venv .venv
 # instala as dependências
 pip install -r requirements.txt
 
-# reproduz tudo: rede, rotas, dados da página e notebooks (cerca de 4 minutos sem o download)
+# reproduz tudo: rede, rotas, dados da página e notebooks (cerca de 6 minutos sem o download)
 python run_all.py
 
 # para ver a página localmente
@@ -186,7 +203,7 @@ As rotas e os mapas usam resultados pré-calculados, exportados em GeoJSON para 
 
 ## Declaração de uso de IA
 
-Os dois integrantes usaram o **Claude (Anthropic)**, pelo Claude Code no VS Code. Seguimos as regras de [CLAUDE.md](CLAUDE.md): as decisões de escopo e de modelagem foram da equipe, e todo código foi rodado antes de entrar.
+Os dois integrantes usaram o mesmo modelo, o **Claude Opus 5.5 (Anthropic)**, pelo Claude Code no VS Code. Seguimos as regras de [CLAUDE.md](CLAUDE.md): as decisões de escopo e de modelagem foram da equipe, e todo código foi rodado antes de entrar.
 
 | Etapa | Uso da IA |
 |---|---|
@@ -196,6 +213,13 @@ Os dois integrantes usaram o **Claude (Anthropic)**, pelo Claude Code no VS Code
 | Página web | feita inteiramente com apoio da IA: HTML, CSS e JavaScript, incluindo o Dijkstra e o A\* em JavaScript |
 | Textos (README, documentos, roteiro) | revisão e sugestão |
 | Vídeo | nenhum |
+
+Os pedidos foram feitos em português, um por vez, e quase sempre ligados a uma issue. Alguns exemplos:
+
+- "como implementar o A\* com contagem de nós visitados e conferir com o Dijkstra e o networkx";
+- "revisar o notebook 04 e apontar erros de algoritmo";
+- "quais são as possíveis melhorias para o Kruskal ter um melhor desempenho na questão de diferença no fator de desvio?";
+- "revisar o texto e sugerir melhorias de organização".
 
 ### Como a equipe revisou
 
